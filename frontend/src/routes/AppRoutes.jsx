@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import Home from "../pages/Home";
@@ -9,12 +10,18 @@ import Profile from "../pages/Profile";
 import About from "../pages/About";
 import Features from "../pages/Features";
 
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminFarmers from "../pages/admin/AdminFarmers";
+
 import ProtectedRoute from "./ProtectedRoute";
+import AdminRoute from "./AdminRoute";
+import AdminLayout from "../components/admin/AdminLayout";
+import AdminCrops from "../pages/admin/AdminCrops";
+import AdminFarmerDetails from "../pages/admin/AdminFarmerDetails";
 
 function AppRoutes() {
   return (
     <Routes>
-
       {/* Public Routes */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
@@ -23,7 +30,7 @@ function AppRoutes() {
       <Route path="/about" element={<About />} />
       <Route path="/features" element={<Features />} />
 
-      {/* Protected Routes */}
+      {/* Farmer Protected Routes */}
       <Route
         path="/dashboard"
         element={
@@ -41,6 +48,59 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+      {/* Admin Dashboard */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminLayout>
+              <AdminDashboard />
+            </AdminLayout>
+          </AdminRoute>
+        }
+      />
+
+      {/* All Farmers */}
+      <Route
+        path="/admin/farmers"
+        element={
+          <AdminRoute>
+            <AdminLayout>
+              <AdminFarmers />
+            </AdminLayout>
+          </AdminRoute>
+        }
+      />
+
+
+
+
+      <Route
+        path="/admin/farmers/:id"
+        element={
+          <AdminRoute>
+            <AdminLayout>
+              <AdminFarmerDetails />
+            </AdminLayout>
+          </AdminRoute>
+        }
+      />
+
+
+
+
+      <Route
+        path="/admin/crops"
+        element={
+          <AdminRoute>
+            <AdminLayout>
+              <AdminCrops />
+            </AdminLayout>
+          </AdminRoute>
+        }
+      />
+
 
     </Routes>
   );

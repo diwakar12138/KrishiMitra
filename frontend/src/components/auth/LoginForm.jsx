@@ -31,7 +31,11 @@ function LoginForm() {
 
       login(response.token, response.data);
 
-      navigate("/");
+      if (response.data.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/dashboard");
+      }
 
 
     } catch (error) {

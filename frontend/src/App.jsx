@@ -1,11 +1,14 @@
+import { useLocation } from "react-router-dom";
 import Navbar from "./components/layout/Navbar";
 import AppRoutes from "./routes/AppRoutes";
-import Contact from "./pages/Contact";
 
 function App() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
+
   return (
     <>
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <AppRoutes />
     </>
   );
