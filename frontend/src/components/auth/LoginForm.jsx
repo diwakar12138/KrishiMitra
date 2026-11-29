@@ -66,6 +66,17 @@ function LoginForm() {
         onChange={handleChange}
       />
 
+
+
+      <div className="flex justify-end mt-2 mb-3">
+        <Link
+          to="/forgot-password"
+          className="text-sm font-semibold text-green-700 hover:text-green-800 hover:underline"
+        >
+          Forgot Password?
+        </Link>
+      </div>
+
       <button
         type="submit"
         className="w-full mt-3 bg-green-700 hover:bg-green-800 text-white py-3 rounded-xl font-semibold transition"

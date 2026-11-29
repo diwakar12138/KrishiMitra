@@ -181,7 +181,9 @@ function AdminFarmers() {
                       </td>
 
                       <td className="px-6 py-4 text-sm text-gray-600">
-                        {farmer.farmSize || 0}
+                        {farmer.farmSize
+                          ? `${farmer.farmSize} ${farmer.farmSizeUnit || "Acre"}`
+                          : "Not provided"}
                       </td>
 
                       <td className="px-6 py-4">

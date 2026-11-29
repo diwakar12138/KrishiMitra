@@ -121,7 +121,14 @@ function AdminFarmerDetails() {
 
           <Detail label="Village" value={farmer.village} />
 
-          <Detail label="Farm Size" value={farmer.farmSize} />
+          <Detail
+            label="Farm Size"
+            value={
+              farmer.farmSize
+                ? `${farmer.farmSize} ${farmer.farmSizeUnit || "Acre"}`
+                : "Not provided"
+            }
+          />
 
           <Detail
             label="Joined On"
@@ -199,11 +206,10 @@ function AdminFarmerDetails() {
                     </td>
 
                     <td className="px-5 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        crop.status === "Growing"
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${crop.status === "Growing"
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-100 text-gray-700"
-                      }`}>
+                        }`}>
                         {crop.status || "Unknown"}
                       </span>
                     </td>

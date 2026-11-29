@@ -1,18 +1,33 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { User, Mail, Phone, Lock, ArrowRight, Loader2 } from "lucide-react";
+import {
+  User,
+  Mail,
+  Phone,
+  Lock,
+  MapPin,
+  Sprout,
+  ArrowRight,
+  Loader2,
+} from "lucide-react";
 import InputField from "./InputField";
 import { registerUser } from "../../services/authServices";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^\+?[1-9]\d{1,14}$/;
+const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 function RegisterForm() {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
+    state: "",
+    district: "",
+    village: "",
+    farmSize: "",
+    farmSizeUnit: "Acre",
     password: "",
     confirmPassword: "",
   });
@@ -24,6 +39,10 @@ function RegisterForm() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === "phone" && !/^\d*$/.test(value)) return;
+    if (name === "phone" && value.length > 10) return;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name]) {
@@ -33,29 +52,32 @@ function RegisterForm() {
 
   const validateForm = () => {
     const newErrors = {};
-    const fullName = formData.fullName.trim();
-    const email = formData.email.trim();
-    const phone = formData.phone.trim();
 
-    if (!fullName) {
+    if (!formData.fullName.trim()) {
       newErrors.fullName = "Full name is required.";
-    } else if (fullName.length < 2) {
-      newErrors.fullName = "Full name must be at least 2 characters.";
+    } else if (formData.fullName.trim().length < 2) {
+      newErrors.fullName = "Name must be at least 2 characters.";
     }
 
-    if (!email) {
-      newErrors.email = "Email address is required.";
-    } else if (!EMAIL_REGEX.test(email)) {
+    if (!EMAIL_REGEX.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
-    if (phone && !PHONE_REGEX.test(phone)) {
-      newErrors.phone = "Please enter a valid phone number.";
+    if (!PHONE_REGEX.test(formData.phone)) {
+      newErrors.phone = "Enter a valid 10-digit mobile number.";
     }
 
-    if (!formData.password) {
-      newErrors.password = "Password is required.";
-    } else if (formData.password.length < 8) {
+    ["state", "district", "village"].forEach((field) => {
+      if (!formData[field].trim()) {
+        newErrors[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+      }
+    });
+
+    if (!formData.farmSize || !Number.isFinite(Number(formData.farmSize)) || Number(formData.farmSize) <= 0) {
+      newErrors.farmSize = "Enter a valid farm size.";
+    }
+
+    if (formData.password.length < 8) {
       newErrors.password = "Password must be at least 8 characters.";
     }
 
@@ -70,10 +92,8 @@ function RegisterForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (isSubmitting) return;
-
-    if (!validateForm()) {
-      toast.error("Please resolve the highlighted errors.");
+    if (isSubmitting || !validateForm()) {
+      toast.error("Please check the highlighted fields.");
       return;
     }
 
@@ -82,7 +102,12 @@ function RegisterForm() {
     const payload = {
       fullName: formData.fullName.trim(),
       email: formData.email.trim().toLowerCase(),
-      phone: formData.phone.trim(),
+      phone: formData.phone,
+      state: formData.state.trim(),
+      district: formData.district.trim(),
+      village: formData.village.trim(),
+      farmSize: Number(formData.farmSize),
+      farmSizeUnit: formData.farmSizeUnit,
       password: formData.password,
     };
 
@@ -91,11 +116,11 @@ function RegisterForm() {
       toast.success("Account created successfully! Please log in.");
       navigate("/login", { replace: true });
     } catch (error) {
-      const errorMessage =
+      toast.error(
         error.response?.data?.message ||
         error.message ||
-        "Registration failed. Please try again.";
-      toast.error(errorMessage);
+        "Registration failed. Please try again."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -133,13 +158,83 @@ function RegisterForm() {
           label="Phone Number"
           type="tel"
           name="phone"
-          placeholder="+91 9876543210"
+          placeholder="9876543210"
           value={formData.phone}
           onChange={handleChange}
           error={errors.phone}
           disabled={isSubmitting}
           icon={Phone}
+          required
         />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <InputField
+          label="State"
+          name="state"
+          placeholder="e.g. Punjab"
+          value={formData.state}
+          onChange={handleChange}
+          error={errors.state}
+          disabled={isSubmitting}
+          icon={MapPin}
+          required
+        />
+
+        <InputField
+          label="District"
+          name="district"
+          placeholder="e.g. Bathinda"
+          value={formData.district}
+          onChange={handleChange}
+          error={errors.district}
+          disabled={isSubmitting}
+          icon={MapPin}
+          required
+        />
+      </div>
+
+      <InputField
+        label="Village"
+        name="village"
+        placeholder="Enter your village"
+        value={formData.village}
+        onChange={handleChange}
+        error={errors.village}
+        disabled={isSubmitting}
+        icon={MapPin}
+        required
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <InputField
+          label="Farm Size"
+          name="farmSize"
+          type="number"
+          placeholder="e.g. 5"
+          value={formData.farmSize}
+          onChange={handleChange}
+          error={errors.farmSize}
+          disabled={isSubmitting}
+          icon={Sprout}
+          required
+        />
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            Farm Size Unit <span className="text-emerald-600">*</span>
+          </label>
+          <select
+            name="farmSizeUnit"
+            value={formData.farmSizeUnit}
+            onChange={handleChange}
+            disabled={isSubmitting}
+            className="w-full text-sm py-3 px-4 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
+          >
+            <option value="Acre">Acre</option>
+            <option value="Hectare">Hectare</option>
+          </select>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,5 +297,4 @@ function RegisterForm() {
   );
 }
 
-// Fixed Vite default export error
 export default RegisterForm;

@@ -1,11 +1,22 @@
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
+const crypto = require("crypto");
+const transporter = require("../config/nodemailer");
 
 const registerUser = async (req, res) => {
     try {
-        const { fullName, email, password, phone } = req.body;
+        const {
+            fullName,
+            email,
+            password,
+            phone,
+            state,
+            district,
+            village,
+            farmSize,
+            farmSizeUnit
+        } = req.body;
 
-        // Check if email already exists
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
@@ -15,7 +26,6 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Check if phone already exists
         const existingPhone = await User.findOne({ phone });
 
         if (existingPhone) {
@@ -25,18 +35,20 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Create new user
         const user = await User.create({
             fullName,
             email,
             password,
-            phone
+            phone,
+            state,
+            district,
+            village,
+            farmSize: Number(farmSize),
+            farmSizeUnit
         });
 
-        // Generate JWT Token
         const token = generateToken(user._id);
 
-        // Send Response
         return res.status(201).json({
             success: true,
             message: "User registered successfully.",
@@ -46,6 +58,11 @@ const registerUser = async (req, res) => {
                 fullName: user.fullName,
                 email: user.email,
                 phone: user.phone,
+                state: user.state,
+                district: user.district,
+                village: user.village,
+                farmSize: user.farmSize,
+                farmSizeUnit: user.farmSizeUnit,
                 role: user.role
             }
         });
@@ -59,6 +76,7 @@ const registerUser = async (req, res) => {
         });
     }
 };
+
 
 
 
@@ -212,9 +230,158 @@ const changePassword = async (req, res) => {
     }
 };
 
+
+
+
+
+const forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "Email is required."
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user) {
+            return res.status(200).json({
+                success: true,
+                message: "If an account exists, a password reset link will be sent."
+            });
+        }
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
+
+        user.resetPasswordToken = crypto
+            .createHash("sha256")
+            .update(resetToken)
+            .digest("hex");
+
+        user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+
+        await user.save();
+
+        const resetURL = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+        try {
+            await transporter.sendMail({
+                from: `"KrishiMitra" <${process.env.EMAIL_USER}>`,
+                to: user.email,
+                subject: "KrishiMitra Password Reset",
+                html: `
+                    <div style="font-family:Arial,sans-serif;padding:20px">
+                        <h2 style="color:#1B4332">Password Reset Request</h2>
+                        <p>Hello ${user.fullName},</p>
+                        <p>Click the button below to reset your password.</p>
+                        <a href="${resetURL}"
+                           style="background:#1B4332;color:white;padding:12px 20px;text-decoration:none;border-radius:8px;display:inline-block">
+                            Reset Password
+                        </a>
+                        <p>This link expires in 15 minutes.</p>
+                        <p>If you did not request this, ignore this email.</p>
+                        <p>Team KrishiMitra</p>
+                    </div>
+                `
+            });
+        } catch (emailError) {
+            user.resetPasswordToken = undefined;
+            user.resetPasswordExpires = undefined;
+            await user.save();
+            throw emailError;
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "If an account exists, a password reset link will be sent."
+        });
+
+    } catch (error) {
+        console.error("Forgot Password Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to process password reset request."
+        });
+    }
+};
+
+
+const resetPassword = async (req, res) => {
+    try {
+        const { token } = req.params;
+        const { password, confirmPassword } = req.body;
+
+        if (!password || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Both password fields are required."
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters."
+            });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match."
+            });
+        }
+
+        const hashedToken = crypto
+            .createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const user = await User.findOne({
+            resetPasswordToken: hashedToken,
+            resetPasswordExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                success: false,
+                message: "Reset link is invalid or has expired."
+            });
+        }
+
+        user.password = password;
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpires = undefined;
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password reset successful. Please log in."
+        });
+
+    } catch (error) {
+        console.error("Reset Password Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to reset password."
+        });
+    }
+};
+
+
 module.exports = {
     registerUser,
     loginUser,
     getCurrentUser,
-    changePassword
+    changePassword,
+    forgotPassword,
+    resetPassword
 };

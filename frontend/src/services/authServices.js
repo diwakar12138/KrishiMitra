@@ -1,3 +1,4 @@
+
 import api from "./api";
 
 export const registerUser = async (userData) => {
@@ -7,5 +8,18 @@ export const registerUser = async (userData) => {
 
 export const loginUser = async (userData) => {
   const response = await api.post("/auth/login", userData);
+  return response.data;
+};
+
+export const forgotPassword = async (email) => {
+  const response = await api.post("/auth/forgot-password", { email });
+  return response.data;
+};
+
+export const resetPassword = async (token, password, confirmPassword) => {
+  const response = await api.post(`/auth/reset-password/${token}`, {
+    password,
+    confirmPassword,
+  });
   return response.data;
 };

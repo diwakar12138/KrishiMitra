@@ -11,12 +11,12 @@ const userSchema = new mongoose.Schema(
     },
 
     email: {
-    type: String,
-    required: [true, "Email is required"],
-    unique: true,
-    lowercase: true,
-    trim: true,
-    validate: [validator.isEmail, "Please enter a valid email"],
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      validate: [validator.isEmail, "Please enter a valid email"],
     },
 
     password: {
@@ -57,6 +57,24 @@ const userSchema = new mongoose.Schema(
       default: 0,
     },
 
+    farmSizeUnit: {
+      type: String,
+      enum: ["Acre", "Hectare"],
+      default: "Acre",
+    },
+
+
+
+    resetPasswordToken: {
+      type: String,
+      default: undefined,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: undefined,
+    },
+
     profileImage: {
       type: String,
       default: "",
@@ -72,18 +90,18 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre("save", async function () {
 
-    if (!this.isModified("password")) {
-        return;
-    }
+  if (!this.isModified("password")) {
+    return;
+  }
 
-    this.password = await bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 10);
 
 });
 
 
 
 userSchema.methods.comparePassword = async function (enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.password);
+  return await bcrypt.compare(enteredPassword, this.password);
 };
 
 module.exports = mongoose.model("User", userSchema);

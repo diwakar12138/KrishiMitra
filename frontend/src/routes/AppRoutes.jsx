@@ -9,15 +9,17 @@ import Contact from "../pages/Contact";
 import Profile from "../pages/Profile";
 import About from "../pages/About";
 import Features from "../pages/Features";
+import ForgotPassword from "../pages/ForgotPassword";
+import ResetPassword from "../pages/ResetPassword";
 
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminFarmers from "../pages/admin/AdminFarmers";
+import AdminCrops from "../pages/admin/AdminCrops";
+import AdminFarmerDetails from "../pages/admin/AdminFarmerDetails";
 
 import ProtectedRoute from "./ProtectedRoute";
 import AdminRoute from "./AdminRoute";
 import AdminLayout from "../components/admin/AdminLayout";
-import AdminCrops from "../pages/admin/AdminCrops";
-import AdminFarmerDetails from "../pages/admin/AdminFarmerDetails";
 
 function AppRoutes() {
   return (
@@ -26,6 +28,8 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/about" element={<About />} />
       <Route path="/features" element={<Features />} />
@@ -49,7 +53,7 @@ function AppRoutes() {
         }
       />
 
-      {/* Admin Dashboard */}
+      {/* Admin Routes */}
       <Route
         path="/admin"
         element={
@@ -61,7 +65,6 @@ function AppRoutes() {
         }
       />
 
-      {/* All Farmers */}
       <Route
         path="/admin/farmers"
         element={
@@ -72,9 +75,6 @@ function AppRoutes() {
           </AdminRoute>
         }
       />
-
-
-
 
       <Route
         path="/admin/farmers/:id"
@@ -87,9 +87,6 @@ function AppRoutes() {
         }
       />
 
-
-
-
       <Route
         path="/admin/crops"
         element={
@@ -100,8 +97,6 @@ function AppRoutes() {
           </AdminRoute>
         }
       />
-
-
     </Routes>
   );
 }
