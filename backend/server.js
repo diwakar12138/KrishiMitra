@@ -1,5 +1,5 @@
 require("dotenv").config();
-
+require("dns").setDefaultResultOrder("ipv4first");
 const app = require("./app");
 const connectDB = require("./config/db");
 
