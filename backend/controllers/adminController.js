@@ -1,6 +1,7 @@
 
 const User = require("../models/User");
 const Crop = require("../models/Crop");
+const MarketPrice = require("../models/MarketPrice");
 const mongoose = require("mongoose");
 
 // Dashboard Statistics
@@ -227,9 +228,231 @@ const getAllAdminCrops = async (req, res) => {
 };
 
 
+
+
+
+
+// Create Market Price
+const createMarketPrice = async (req, res) => {
+    try {
+        const { cropName, category, price, unit, mandiName } = req.body;
+
+        if (
+            !cropName?.trim() ||
+            !category?.trim() ||
+            price === undefined ||
+            price === "" ||
+            !unit
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Crop name, category, price and unit are required."
+            });
+        }
+
+        const validUnits = ["KG", "Quintal", "Ton"];
+
+        if (!validUnits.includes(unit)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid price unit."
+            });
+        }
+
+        const numericPrice = Number(price);
+
+        if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid price."
+            });
+        }
+
+        const marketPrice = await MarketPrice.create({
+            cropName: cropName.trim(),
+            category: category.trim(),
+            price: numericPrice,
+            unit,
+            mandiName: mandiName?.trim() || "",
+            updatedBy: req.user._id
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Market price added successfully.",
+            data: marketPrice
+        });
+
+    } catch (error) {
+        console.error("Create Market Price Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
+
+// Get All Market Prices
+const getAllMarketPrices = async (req, res) => {
+    try {
+        const marketPrices = await MarketPrice.find()
+            .populate("updatedBy", "fullName")
+            .sort({ updatedAt: -1 })
+            .lean();
+
+        return res.status(200).json({
+            success: true,
+            count: marketPrices.length,
+            data: marketPrices
+        });
+
+    } catch (error) {
+        console.error("Get Market Prices Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
+
+// Update Market Price
+const updateMarketPrice = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid market price ID."
+            });
+        }
+
+        const { cropName, category, price, unit, mandiName } = req.body;
+
+        if (
+            !cropName?.trim() ||
+            !category?.trim() ||
+            price === undefined ||
+            price === "" ||
+            !unit
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Crop name, category, price and unit are required."
+            });
+        }
+
+        const validUnits = ["KG", "Quintal", "Ton"];
+
+        if (!validUnits.includes(unit)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid price unit."
+            });
+        }
+
+        const numericPrice = Number(price);
+
+        if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid price."
+            });
+        }
+
+        const marketPrice = await MarketPrice.findByIdAndUpdate(
+            id,
+            {
+                cropName: cropName.trim(),
+                category: category.trim(),
+                price: numericPrice,
+                unit,
+                mandiName: mandiName?.trim() || "",
+                updatedBy: req.user._id
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!marketPrice) {
+            return res.status(404).json({
+                success: false,
+                message: "Market price not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Market price updated successfully.",
+            data: marketPrice
+        });
+
+    } catch (error) {
+        console.error("Update Market Price Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
+
+// Delete Market Price
+const deleteMarketPrice = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid market price ID."
+            });
+        }
+
+        const marketPrice = await MarketPrice.findByIdAndDelete(id);
+
+        if (!marketPrice) {
+            return res.status(404).json({
+                success: false,
+                message: "Market price not found."
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Market price deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Delete Market Price Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
+
+
+
+
+
+
 module.exports = {
     getDashboardStats,
     getAllFarmers,
     getFarmerDetails,
-    getAllAdminCrops
+    getAllAdminCrops,
+    createMarketPrice,
+    getAllMarketPrices,
+    updateMarketPrice,
+    deleteMarketPrice
 };

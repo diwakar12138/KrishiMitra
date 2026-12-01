@@ -1,9 +1,11 @@
+
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
   Sprout,
   LogOut,
+  TrendingUp,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -27,6 +29,11 @@ function AdminSidebar() {
       name: "All Crops",
       path: "/admin/crops",
       icon: Sprout,
+    },
+    {
+      name: "Market Prices",
+      path: "/admin/market-prices",
+      icon: TrendingUp,
     },
   ];
 

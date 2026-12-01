@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const contactRoutes = require("./routes/contactRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const marketPriceRoutes = require("./routes/marketPriceRoutes");
 
 
 const app = express();
@@ -24,6 +25,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/crops", cropRoutes);
 app.use("/api/v1/contact", contactRoutes);
 app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/market-prices", marketPriceRoutes);
 
 app.use(errorMiddleware);
 

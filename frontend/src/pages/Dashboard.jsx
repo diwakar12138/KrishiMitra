@@ -1,5 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router-dom";
 import CropList from "../components/dashboard/CropList";
 import AddCropModal from "../components/crops/AddCropModal";
 import { getAllCrops, deleteCrop } from "../services/cropServices";
@@ -14,6 +16,7 @@ import {
   SunMedium,
   Sunset,
   Moon,
+  TrendingUp,
 } from "lucide-react";
 
 function Dashboard() {
@@ -23,6 +26,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -203,7 +207,6 @@ function Dashboard() {
                 key={idx}
                 className="group relative bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 overflow-hidden"
               >
-                {/* Top Ambient Glow Line */}
                 <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${card.accent}`} />
 
                 <div className="flex items-center justify-between">
@@ -219,7 +222,7 @@ function Dashboard() {
                   <h2 className="text-4xl font-black text-slate-900 tracking-tight">
                     {loading ? "..." : card.value}
                   </h2>
-                  
+
                   {totalCrops > 0 && (
                     <span className="text-xs font-semibold text-slate-400">
                       {Math.round((card.value / totalCrops) * 100)}% of total
@@ -229,6 +232,38 @@ function Dashboard() {
               </div>
             );
           })}
+        </div>
+
+        {/* Market Prices Shortcut */}
+        <div
+          onClick={() => navigate("/market-prices")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              navigate("/market-prices");
+            }
+          }}
+          className="bg-white rounded-3xl p-6 border border-emerald-100 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-4">
+            <div className="p-4 bg-emerald-50 rounded-2xl text-emerald-700">
+              <TrendingUp size={28} />
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold text-[#1B4332]">
+                Current Market Prices
+              </h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Check the latest crop prices updated by KrishiMitra Admin.
+              </p>
+            </div>
+          </div>
+
+          <span className="text-emerald-700 font-semibold text-sm">
+            View Prices →
+          </span>
         </div>
 
         {/* Main Crop Management Content Card */}

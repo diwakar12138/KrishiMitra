@@ -15,11 +15,13 @@ import ResetPassword from "../pages/ResetPassword";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminFarmers from "../pages/admin/AdminFarmers";
 import AdminCrops from "../pages/admin/AdminCrops";
+import AdminMarketPrices from "../pages/admin/AdminMarketPrices";
 import AdminFarmerDetails from "../pages/admin/AdminFarmerDetails";
 
 import ProtectedRoute from "./ProtectedRoute";
 import AdminRoute from "./AdminRoute";
 import AdminLayout from "../components/admin/AdminLayout";
+import MarketPrices from "../pages/MarketPrices";
 
 function AppRoutes() {
   return (
@@ -52,6 +54,22 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+
+      <Route
+        path="/market-prices"
+        element={
+          <ProtectedRoute>
+            <MarketPrices />
+          </ProtectedRoute>
+        }
+      />
+
+
+
+
+
+
 
       {/* Admin Routes */}
       <Route
@@ -97,6 +115,24 @@ function AppRoutes() {
           </AdminRoute>
         }
       />
+
+
+
+
+      <Route
+        path="/admin/market-prices"
+        element={
+          <AdminRoute>
+            <AdminLayout>
+              <AdminMarketPrices />
+            </AdminLayout>
+          </AdminRoute>
+        }
+      />
+
+
+
+
     </Routes>
   );
 }
