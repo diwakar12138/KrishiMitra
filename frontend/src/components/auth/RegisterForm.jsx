@@ -14,9 +14,14 @@ import {
 } from "lucide-react";
 import InputField from "./InputField";
 import { registerUser } from "../../services/authServices";
+import indiaStatesDistricts from "../../Data/indiaStatesDistricts.json";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
+
+const states = [...indiaStatesDistricts].sort((a, b) =>
+  a.name.localeCompare(b.name)
+);
 
 function RegisterForm() {
   const [formData, setFormData] = useState({
@@ -37,16 +42,30 @@ function RegisterForm() {
 
   const navigate = useNavigate();
 
+  const selectedState = states.find(
+    (item) => item.name === formData.state
+  );
+
+  const districts = selectedState?.districts || [];
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     if (name === "phone" && !/^\d*$/.test(value)) return;
     if (name === "phone" && value.length > 10) return;
 
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === "state" ? { district: "" } : {}),
+    }));
 
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
+    }
+
+    if (name === "state" && errors.district) {
+      setErrors((prev) => ({ ...prev, district: null }));
     }
   };
 
@@ -69,7 +88,8 @@ function RegisterForm() {
 
     ["state", "district", "village"].forEach((field) => {
       if (!formData[field].trim()) {
-        newErrors[field] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
+        newErrors[field] =
+          `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`;
       }
     });
 
@@ -169,29 +189,58 @@ function RegisterForm() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <InputField
-          label="State"
-          name="state"
-          placeholder="e.g. Punjab"
-          value={formData.state}
-          onChange={handleChange}
-          error={errors.state}
-          disabled={isSubmitting}
-          icon={MapPin}
-          required
-        />
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            State / Union Territory <span className="text-emerald-600">*</span>
+          </label>
 
-        <InputField
-          label="District"
-          name="district"
-          placeholder="e.g. Bathinda"
-          value={formData.district}
-          onChange={handleChange}
-          error={errors.district}
-          disabled={isSubmitting}
-          icon={MapPin}
-          required
-        />
+          <select
+            name="state"
+            value={formData.state}
+            onChange={handleChange}
+            disabled={isSubmitting}
+            className="w-full text-sm py-3 px-4 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10"
+          >
+            <option value="">Select State / UT</option>
+            {states.map((state) => (
+              <option key={state.code} value={state.name}>
+                {state.name}
+              </option>
+            ))}
+          </select>
+
+          {errors.state && (
+            <p className="text-xs text-red-500">{errors.state}</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+            District <span className="text-emerald-600">*</span>
+          </label>
+
+          <select
+            name="district"
+            value={formData.district}
+            onChange={handleChange}
+            disabled={isSubmitting || !formData.state}
+            className="w-full text-sm py-3 px-4 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <option value="">
+              {formData.state ? "Select District" : "Select State First"}
+            </option>
+
+            {districts.map((district) => (
+              <option key={district.code} value={district.name}>
+                {district.name}
+              </option>
+            ))}
+          </select>
+
+          {errors.district && (
+            <p className="text-xs text-red-500">{errors.district}</p>
+          )}
+        </div>
       </div>
 
       <InputField
@@ -224,6 +273,7 @@ function RegisterForm() {
           <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
             Farm Size Unit <span className="text-emerald-600">*</span>
           </label>
+
           <select
             name="farmSizeUnit"
             value={formData.farmSizeUnit}

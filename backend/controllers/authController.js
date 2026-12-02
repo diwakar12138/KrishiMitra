@@ -2,6 +2,7 @@ const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
 const crypto = require("crypto");
 const transporter = require("../config/nodemailer");
+const validator = require("validator");
 
 const registerUser = async (req, res) => {
     try {
@@ -234,6 +235,144 @@ const changePassword = async (req, res) => {
 
 
 
+const updateProfile = async (req, res) => {
+    try {
+        const {
+            email,
+            phone,
+            state,
+            district,
+            village,
+            farmSize,
+            farmSizeUnit
+        } = req.body;
+
+        if (
+            !email?.trim() ||
+            !phone?.trim() ||
+            !state?.trim() ||
+            !district?.trim() ||
+            !village?.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please fill all required profile fields."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPhone = phone.trim();
+
+        if (!validator.isEmail(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address."
+            });
+        }
+
+        if (!/^[6-9]\d{9}$/.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid 10-digit mobile number."
+            });
+        }
+
+        if (
+            farmSize === undefined ||
+            !Number.isFinite(Number(farmSize)) ||
+            Number(farmSize) <= 0
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid farm size."
+            });
+        }
+
+        if (!["Acre", "Hectare"].includes(farmSizeUnit)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid farm size unit."
+            });
+        }
+
+        const existingEmail = await User.findOne({
+            email: normalizedEmail,
+            _id: { $ne: req.user._id }
+        });
+
+        if (existingEmail) {
+            return res.status(409).json({
+                success: false,
+                message: "This email is already registered."
+            });
+        }
+
+        const existingPhone = await User.findOne({
+            phone: normalizedPhone,
+            _id: { $ne: req.user._id }
+        });
+
+        if (existingPhone) {
+            return res.status(409).json({
+                success: false,
+                message: "This phone number is already registered."
+            });
+        }
+
+        const user = await User.findById(req.user._id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        user.email = normalizedEmail;
+        user.phone = normalizedPhone;
+        user.state = state.trim();
+        user.district = district.trim();
+        user.village = village.trim();
+        user.farmSize = Number(farmSize);
+        user.farmSizeUnit = farmSizeUnit;
+
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully.",
+            data: {
+                id: user._id,
+                fullName: user.fullName,
+                email: user.email,
+                phone: user.phone,
+                state: user.state,
+                district: user.district,
+                village: user.village,
+                farmSize: user.farmSize,
+                farmSizeUnit: user.farmSizeUnit,
+                role: user.role,
+                profileImage: user.profileImage
+            }
+        });
+
+    } catch (error) {
+        console.error("Update Profile Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update profile."
+        });
+    }
+};
+
+
+
+
+
+
+
+
 const forgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
@@ -383,5 +522,6 @@ module.exports = {
     getCurrentUser,
     changePassword,
     forgotPassword,
-    resetPassword
+    resetPassword,
+    updateProfile
 };
