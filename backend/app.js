@@ -6,6 +6,7 @@ const errorMiddleware = require("./middleware/errorMiddleware");
 const contactRoutes = require("./routes/contactRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const marketPriceRoutes = require("./routes/marketPriceRoutes");
+const weatherRoutes = require("./routes/weatherRoutes");
 
 
 const app = express();
@@ -26,6 +27,7 @@ app.use("/api/v1/crops", cropRoutes);
 app.use("/api/v1/contact", contactRoutes);
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/market-prices", marketPriceRoutes);
+app.use("/api/v1/weather", weatherRoutes);
 
 app.use(errorMiddleware);
 

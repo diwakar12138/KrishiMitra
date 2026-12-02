@@ -1,3 +1,4 @@
+
 import {
   Sprout,
   CloudSun,
@@ -12,8 +13,17 @@ import {
   Tractor,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function About() {
+  const { isAuthenticated, user } = useAuth();
+
+  const getStartedPath = !isAuthenticated
+    ? "/register"
+    : user?.role === "admin"
+    ? "/admin/dashboard"
+    : "/dashboard";
+
   const features = [
     {
       icon: CloudSun,
@@ -64,27 +74,18 @@ function About() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
-
-      {/* =====================================================
-          HERO SECTION
-      ====================================================== */}
+      {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-[#004d3d]">
-
-        {/* Decorative circles */}
         <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-emerald-400/10 blur-2xl" />
         <div className="absolute -bottom-40 -right-20 w-96 h-96 rounded-full bg-emerald-300/10 blur-3xl" />
 
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-24 lg:py-32">
-
           <div className="max-w-4xl mx-auto text-center">
-
-            {/* Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-900/60 border border-emerald-400/20 text-emerald-200 text-sm font-semibold mb-7">
               <Sprout size={17} />
               <span>SMART FARMING COMPANION</span>
             </div>
 
-            {/* Heading */}
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight text-white leading-tight">
               Empowering Farmers with{" "}
               <span className="text-emerald-400">
@@ -92,18 +93,15 @@ function About() {
               </span>
             </h1>
 
-            {/* Description */}
             <p className="mt-7 text-lg sm:text-xl text-emerald-100/90 leading-relaxed max-w-3xl mx-auto">
               KrishiMitra is a smart farming companion designed to bring
               useful agricultural information and digital tools together in
               one simple and accessible platform for Indian farmers.
             </p>
 
-            {/* CTA */}
             <div className="mt-9 flex flex-col sm:flex-row justify-center gap-4">
-
               <Link
-                to="/register"
+                to={getStartedPath}
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-emerald-400 text-[#003d30] font-bold hover:bg-emerald-300 transition-all shadow-lg"
               >
                 Get Started
@@ -116,25 +114,16 @@ function About() {
               >
                 Contact Us
               </Link>
-
             </div>
           </div>
         </div>
       </section>
 
-
-      {/* =====================================================
-          INTRODUCTION
-      ====================================================== */}
+      {/* INTRODUCTION */}
       <section className="py-20 lg:py-28 bg-white">
-
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-
           <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
-
-            {/* Left */}
             <div>
-
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">
                 <Sprout size={16} />
                 ABOUT KRISHIMITRA
@@ -159,22 +148,14 @@ function About() {
                 can manage their profile, access agricultural utilities and
                 interact with useful farming services.
               </p>
-
             </div>
 
-
-            {/* Right - Visual Card */}
             <div className="relative">
-
               <div className="absolute inset-0 bg-emerald-100 rounded-[2rem] rotate-3" />
 
               <div className="relative bg-[#004d3d] rounded-[2rem] p-8 sm:p-10 shadow-xl">
-
                 <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-400/20 mb-7">
-                  <Tractor
-                    size={34}
-                    className="text-emerald-300"
-                  />
+                  <Tractor size={34} className="text-emerald-300" />
                 </div>
 
                 <h3 className="text-2xl font-bold text-white">
@@ -192,63 +173,35 @@ function About() {
                 </p>
 
                 <div className="mt-8 grid grid-cols-2 gap-4">
-
                   <div className="bg-white/10 rounded-xl p-4">
-                    <CloudSun
-                      size={23}
-                      className="text-emerald-300"
-                    />
-                    <p className="mt-2 text-white font-semibold">
-                      Weather
-                    </p>
+                    <CloudSun size={23} className="text-emerald-300" />
+                    <p className="mt-2 text-white font-semibold">Weather</p>
                   </div>
 
                   <div className="bg-white/10 rounded-xl p-4">
-                    <Leaf
-                      size={23}
-                      className="text-emerald-300"
-                    />
-                    <p className="mt-2 text-white font-semibold">
-                      Crops
-                    </p>
+                    <Leaf size={23} className="text-emerald-300" />
+                    <p className="mt-2 text-white font-semibold">Crops</p>
                   </div>
 
                   <div className="bg-white/10 rounded-xl p-4">
-                    <IndianRupee
-                      size={23}
-                      className="text-emerald-300"
-                    />
-                    <p className="mt-2 text-white font-semibold">
-                      Market
-                    </p>
+                    <IndianRupee size={23} className="text-emerald-300" />
+                    <p className="mt-2 text-white font-semibold">Market</p>
                   </div>
 
                   <div className="bg-white/10 rounded-xl p-4">
-                    <Users
-                      size={23}
-                      className="text-emerald-300"
-                    />
-                    <p className="mt-2 text-white font-semibold">
-                      Farmers
-                    </p>
+                    <Users size={23} className="text-emerald-300" />
+                    <p className="mt-2 text-white font-semibold">Farmers</p>
                   </div>
-
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </section>
 
-
-      {/* =====================================================
-          MISSION
-      ====================================================== */}
+      {/* MISSION */}
       <section className="py-20 lg:py-24 bg-slate-50">
-
         <div className="max-w-5xl mx-auto px-6 text-center">
-
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">
             OUR MISSION
           </div>
@@ -264,21 +217,13 @@ function About() {
             and bringing relevant farming utilities together through
             technology.
           </p>
-
         </div>
       </section>
 
-
-      {/* =====================================================
-          FEATURES
-      ====================================================== */}
+      {/* FEATURES */}
       <section className="py-20 lg:py-28 bg-white">
-
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-
-          {/* Heading */}
           <div className="max-w-3xl mx-auto text-center">
-
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">
               WHAT KRISHIMITRA OFFERS
             </div>
@@ -294,13 +239,9 @@ function About() {
               The platform combines several useful digital features to
               create a more convenient farming experience.
             </p>
-
           </div>
 
-
-          {/* Feature Cards */}
           <div className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
             {features.map((feature, index) => {
               const Icon = feature.icon;
 
@@ -309,12 +250,8 @@ function About() {
                   key={index}
                   className="group p-7 rounded-2xl border border-slate-200 bg-white hover:border-emerald-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 >
-
                   <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors">
-                    <Icon
-                      size={27}
-                      className="text-emerald-700"
-                    />
+                    <Icon size={27} className="text-emerald-700" />
                   </div>
 
                   <h3 className="mt-6 text-xl font-bold text-slate-900">
@@ -324,28 +261,18 @@ function About() {
                   <p className="mt-3 text-slate-600 leading-relaxed">
                     {feature.description}
                   </p>
-
                 </div>
               );
             })}
-
           </div>
         </div>
       </section>
 
-
-      {/* =====================================================
-          WHY KRISHIMITRA
-      ====================================================== */}
+      {/* WHY KRISHIMITRA */}
       <section className="py-20 lg:py-28 bg-[#004d3d]">
-
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-
           <div className="grid lg:grid-cols-2 gap-14 items-center">
-
-            {/* Left */}
             <div>
-
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-900 text-emerald-300 text-sm font-bold">
                 WHY KRISHIMITRA
               </div>
@@ -362,13 +289,9 @@ function About() {
                 should make important agricultural information easier to
                 access rather than make things complicated.
               </p>
-
             </div>
 
-
-            {/* Right */}
             <div className="grid sm:grid-cols-2 gap-4">
-
               {highlights.map((item, index) => (
                 <div
                   key={index}
@@ -379,26 +302,17 @@ function About() {
                     className="text-emerald-400 shrink-0 mt-0.5"
                   />
 
-                  <span className="text-white font-medium">
-                    {item}
-                  </span>
+                  <span className="text-white font-medium">{item}</span>
                 </div>
               ))}
-
             </div>
-
           </div>
         </div>
       </section>
 
-
-      {/* =====================================================
-          TECHNOLOGY
-      ====================================================== */}
+      {/* TECHNOLOGY */}
       <section className="py-20 lg:py-24 bg-white">
-
         <div className="max-w-6xl mx-auto px-6 text-center">
-
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">
             TECHNOLOGY
           </div>
@@ -415,7 +329,6 @@ function About() {
           </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-
             {[
               "React.js",
               "Node.js",
@@ -433,33 +346,21 @@ function About() {
                 {tech}
               </span>
             ))}
-
           </div>
-
         </div>
       </section>
 
-
-      {/* =====================================================
-          CTA
-      ====================================================== */}
+      {/* CTA */}
       <section className="py-20 bg-slate-50">
-
         <div className="max-w-5xl mx-auto px-6">
-
           <div className="relative overflow-hidden rounded-3xl bg-[#004d3d] px-7 py-14 sm:px-12 text-center">
-
             <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full bg-emerald-400/10" />
             <div className="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-emerald-400/10" />
 
             <div className="relative">
-
               <div className="flex justify-center">
                 <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-400/20">
-                  <Sprout
-                    size={32}
-                    className="text-emerald-300"
-                  />
+                  <Sprout size={32} className="text-emerald-300" />
                 </div>
               </div>
 
@@ -473,9 +374,8 @@ function About() {
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-
                 <Link
-                  to="/register"
+                  to={getStartedPath}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-emerald-400 text-[#003d30] font-bold hover:bg-emerald-300 transition-all"
                 >
                   Get Started
@@ -488,15 +388,11 @@ function About() {
                 >
                   Contact Us
                 </Link>
-
               </div>
-
             </div>
           </div>
-
         </div>
       </section>
-
     </div>
   );
 }

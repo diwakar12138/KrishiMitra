@@ -70,13 +70,22 @@
 
 
 
+
 import { Link } from "react-router-dom";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 function HeroContent() {
+  const { isAuthenticated, user } = useAuth();
+
+  const getStartedPath = !isAuthenticated
+    ? "/register"
+    : user?.role === "admin"
+    ? "/admin/dashboard"
+    : "/dashboard";
+
   return (
     <div className="flex flex-col items-start justify-center space-y-6 sm:space-y-8 max-w-2xl">
-      
       {/* Top Pill Badge */}
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200/80 shadow-xs">
         <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -95,7 +104,7 @@ function HeroContent() {
             <span className="absolute bottom-1 left-0 w-full h-2 bg-emerald-200/60 -z-10 rounded-sm" />
           </span>
         </h1>
-        
+
         <p className="text-2xl sm:text-3xl font-bold text-slate-600 tracking-tight pt-1">
           with Smart Technology.
         </p>
@@ -103,14 +112,14 @@ function HeroContent() {
 
       {/* Subtitle Body */}
       <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-xl">
-        Manage crops, monitor real-time weather, explore verified government schemes, 
+        Manage crops, monitor real-time weather, explore verified government schemes,
         and track live market prices — all inside one intelligent platform.
       </p>
 
       {/* CTA Button Group */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto pt-2">
         <Link
-          to="/register"
+          to={getStartedPath}
           className="group inline-flex items-center justify-center gap-3 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-base font-semibold px-8 py-4 rounded-2xl shadow-lg shadow-emerald-700/25 hover:shadow-xl hover:shadow-emerald-700/30 transition-all duration-200 cursor-pointer"
         >
           <Sparkles size={18} className="text-emerald-200" />
@@ -138,14 +147,21 @@ function HeroContent() {
 
         <div className="flex items-center gap-2">
           <div className="flex -space-x-2">
-            <span className="inline-block h-6 w-6 rounded-full bg-emerald-600 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">K</span>
-            <span className="inline-block h-6 w-6 rounded-full bg-emerald-700 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">M</span>
-            <span className="inline-block h-6 w-6 rounded-full bg-emerald-800 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">A</span>
+            <span className="inline-block h-6 w-6 rounded-full bg-emerald-600 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">
+              K
+            </span>
+            <span className="inline-block h-6 w-6 rounded-full bg-emerald-700 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">
+              M
+            </span>
+            <span className="inline-block h-6 w-6 rounded-full bg-emerald-800 ring-2 ring-white text-white text-[10px] font-bold text-center leading-6">
+              A
+            </span>
           </div>
-          <span className="text-slate-700 font-semibold">50,000+ Active Farmers</span>
+          <span className="text-slate-700 font-semibold">
+            50,000+ Active Farmers
+          </span>
         </div>
       </div>
-
     </div>
   );
 }
